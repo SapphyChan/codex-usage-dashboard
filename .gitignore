@@ -1,0 +1,22 @@
+# Local account binding and generated usage data
+settings.json
+.usage-cache.json
+.collector.lock
+index.html
+status.txt
+*.tmp
+
+# Codex logs, credentials and environment files
+*.jsonl
+auth.json
+.env
+.env.*
+*.pem
+*.key
+
+# Python and OS files
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db

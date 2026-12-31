@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex · Token 用量</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#19222e;--border:#303e4e;--text:#e8edf4;--muted:#a6b4c6;--accent:#70d9be;--blue:#7baafa;--amber:#f4b96e;--violet:#b9a0ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1380px;margin:auto;padding:30px clamp(16px,4vw,56px) 48px}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px}h2{font-size:19px}
+.eyebrow{color:var(--accent);font-size:12px;letter-spacing:2px;font-weight:700}
+.muted,small{color:var(--muted)}.sub{margin-top:5px}.head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:24px}
+.badge{border:1px solid var(--border);border-radius:24px;padding:6px 13px;color:var(--muted);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+.filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap}label{display:grid;gap:5px;color:var(--muted);font-size:12px}
+input,select,button{font:inherit;color:var(--text);background:#111923;border:1px solid var(--border);border-radius:8px;padding:8px 11px;min-height:38px}
+button{cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
+button.primary{background:var(--accent);color:#11211d;font-weight:650;border-color:var(--accent)}
+.quick{display:flex;gap:6px;flex-wrap:wrap}.quick button{font-size:12px;padding:6px 10px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0}
+.value{font-variant-numeric:tabular-nums;font-size:clamp(20px,3vw,32px);font-weight:700;letter-spacing:-1px;overflow-wrap:anywhere}
+.card:first-child .value{color:var(--accent)}.card small{display:block;font-size:12px}
+.legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:10px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.chart-frame{display:grid;grid-template-columns:74px minmax(0,1fr);margin:14px 0 0;min-width:0;max-width:100%}
+.y-axis{position:relative;height:274px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px}
+.y-tick{position:absolute;right:8px;transform:translateY(-50%);white-space:nowrap}
+.chart-plot{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-bottom:5px;scrollbar-width:thin;scrollbar-color:#60758b #111923}
+.chart-plot::-webkit-scrollbar{height:10px}
+.chart-plot::-webkit-scrollbar-track{background:#111923;border-radius:8px}
+.chart-plot::-webkit-scrollbar-thumb{background:#60758b;border:2px solid #111923;border-radius:8px}
+.plot-inner{padding:12px 0 30px;min-width:100%}
+.plot-area{position:relative;height:230px}
+.plot-grid{position:absolute;inset:0;pointer-events:none}
+.grid-line{position:absolute;left:0;right:0;border-top:1px solid var(--border)}
+.plot-bars{position:relative;height:100%;min-width:0}
+.bar-button{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;min-width:0;height:100%;padding:0 4px;min-height:0;background:transparent;border:1px solid transparent;border-radius:5px 5px 0 0}
+.bar-button:hover,.bar-button:focus-visible{background:#ffffff0b;border-color:var(--muted)}
+.bar-button[aria-pressed="true"]{background:#70d9be12;border-color:var(--accent)}
+.bar-stack{display:flex;flex-direction:column-reverse;width:100%;max-width:48px;border-radius:4px 4px 0 0;overflow:hidden;pointer-events:none}
+.bar-stack span{display:block;flex-shrink:0}
+.x-tick{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);color:var(--muted);font-size:11px;white-space:nowrap;pointer-events:none}
+.chart-readout{margin:12px 0;padding:10px 13px;background:#111923;border:1px solid var(--border);border-radius:9px;min-height:44px;font-size:13px;font-variant-numeric:tabular-nums}
+.day-detail{margin-top:14px;border-top:1px solid var(--border);padding-top:15px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:10px}
+.detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.detail-stat{background:#111923;border-radius:8px;padding:9px 11px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.detail-stat strong{display:block;font-size:16px}.detail-stat small{font-size:11px}
+.detail-model{display:block;width:100%;text-align:left;padding:9px 10px;margin:4px 0;border:1px solid transparent;background:transparent;font-variant-numeric:tabular-nums}
+.detail-model:hover{background:#ffffff09;border-color:var(--border)}
+.detail-model[aria-pressed="true"]{background:#70d9be12;border-color:var(--accent)}
+.detail-model .model-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.detail-model .track{display:block}.detail-model-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.detail-model-head button{min-height:30px;padding:4px 9px;font-size:12px}
+.detail-model-head button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.models .model-line{flex-wrap:wrap;overflow-wrap:anywhere}
+.pager,.chart-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:13px}
+.pager-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.pager button,.pager select{min-height:32px;padding:5px 9px;font-size:13px}
+button:disabled{opacity:.4;cursor:default}.pager select{max-width:120px}
+@media(max-width:650px){.chart-frame{grid-template-columns:56px minmax(0,1fr)}.y-axis{font-size:10px}.detail-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.x-tick{font-size:10px}}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.models{display:grid;gap:11px;margin-top:12px}.model-line{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px}
+.track{height:7px;background:#10151d;border-radius:8px;overflow:hidden;margin-top:5px}.track i{display:block;height:100%;border-radius:8px}
+.table-wrap{overflow-x:auto;min-width:0}
+.table-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+th,td{text-align:right;padding:10px 9px;border-bottom:1px solid var(--border)}th{color:var(--muted);font-weight:550;cursor:pointer}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+tbody tr:hover{background:#202d3b}.pill{background:#263549;padding:3px 8px;border-radius:6px}
+.note{font-size:13px;color:var(--muted)}details summary{cursor:pointer;color:var(--text);font-weight:600}.empty{padding:24px;color:var(--muted)}
+.warn{color:var(--amber)}.foot{display:grid;gap:8px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<main>
+<header class="head"><div><div class="eyebrow">LOCAL USAGE MONITOR</div><h1>Codex Token 用量</h1><p class="muted sub">按本机日期和模型汇总 · 离线查询</p></div><div class="badge" id="updated"></div></header>
+<p class="note" id="scope" style="margin:-10px 0 18px"></p>
+<section class="panel">
+<div class="filters">
+<label>开始日期<input type="date" id="from"></label>
+<label>结束日期<input type="date" id="to"></label>
+<label>模型<select id="model"><option value="">全部模型</option></select></label>
+<div class="quick"><button data-range="7">近 7 天</button><button data-range="30">近 30 天</button><button data-range="all">全部记录</button></div>
+</div>
+<p class="note" id="rangeNote" style="margin-top:10px"></p>
+</section>
+<div class="cards">
+<div class="card"><small>总 Token</small><div class="value" id="total">—</div><small>输入 + 输出</small></div>
+<div class="card"><small>输入 Token</small><div class="value" id="input">—</div><small id="cacheRate">含缓存输入</small></div>
+<div class="card"><small>输出 Token</small><div class="value" id="output">—</div><small id="reason">含推理输出</small></div>
+<div class="card"><small>有记录天数</small><div class="value" id="active">—</div><small id="modelCount"></small></div>
+</div>
+<section class="panel"><h2 id="chartHeading">每日用量</h2>
+<div class="chart-controls"><span id="chartRange"></span><label>跳转到日期<input type="date" id="chartDate"></label></div>
+<div class="legend" id="chartLegend"></div>
+<div class="chart-frame"><div class="y-axis" id="yAxis" aria-label="纵轴，Token 数量"></div>
+<div class="chart-plot" id="chartScroll" tabindex="0" role="region" aria-label="每日用量图，支持横向滚动"><div class="plot-inner" id="chart"><div class="plot-area"><div class="plot-grid" id="grid"></div><div class="plot-bars" id="bars"></div></div></div></div></div>
+<div class="chart-readout" id="readout" aria-live="polite"></div>
+<small>纵轴单位为 Token。日期较多时横向滚动查看。悬停查看精确数值，点击柱形查看模型占比。</small>
+<div class="day-detail">
+<div class="section-head"><h2 id="dayHeading">每日明细</h2><small id="dayHint"></small></div>
+<div class="detail-grid"><div class="detail-stats" id="dayStats"></div><div><div class="detail-model-head"><strong>当日模型占比</strong><button id="allDayModels" aria-pressed="true">全部模型</button></div><small>选择模型查看详细用量，再次点击可取消。</small><div id="dayModels"></div></div></div>
+</div>
+</section>
+<section class="panel"><h2>所选范围模型占比</h2><div class="models" id="models"></div></section>
+<section class="panel"><div class="section-head"><h2>每日模型明细</h2><button class="primary" id="export">导出筛选结果 CSV</button></div>
+<p class="note" id="rowCount"></p>
+<div class="table-wrap"><table><thead><tr>
+<th data-sort="day">日期 ↕</th><th data-sort="model">模型 ↕</th><th data-sort="total">总量 ↕</th><th data-sort="input">输入 ↕</th><th data-sort="cached">缓存输入 ↕</th><th data-sort="output">输出 ↕</th><th data-sort="reasoning">推理输出 ↕</th><th data-sort="sessions">会话数 ↕</th>
+</tr></thead><tbody id="body"></tbody></table></div>
+<div class="pager" aria-label="明细分页">
+<div class="pager-nav"><button id="tablePrev">上一页</button><span id="tablePageLabel"></span><button id="tableNext">下一页</button></div>
+<select id="tableSize" aria-label="明细每页行数"><option value="10">每页 10 行</option><option value="20">每页 20 行</option><option value="50">每页 50 行</option></select>
+</div>
+</section>
+<section class="panel foot">
+<details><summary>订阅起始日与统计范围</summary>
+<p class="note" style="margin:9px 0">可填写实际订阅起始日，作为查询起点。该日期由你从账单记录确认，仅保存在当前浏览器。早于本机日志的日期没有可用数据。</p>
+<label style="max-width:260px">订阅起始日（可选）<input type="date" id="subDate"></label>
+<button id="applySub" style="margin-top:9px">按订阅日期查询</button>
+</details>
+<details><summary>数据来源与更新方式</summary>
+<div class="note" style="margin-top:9px">
+<p>来源为绑定账户在此电脑上的 Codex 会话日志，包括归档及子会话。模型名取会话上下文，日期按采集时的系统本地时区计算。其他设备、网页 ChatGPT 对话和已丢失的日志不在本机统计范围内。</p>
+<p>总量使用日志中的 total_tokens。缓存输入属于输入的一部分，推理输出属于输出的一部分，均不重复相加。会话数为该日该模型出现用量的会话数。</p>
+<p>Windows 计划任务定时运行采集器并重写本页。已打开的页面每 5 分钟重新加载一次。手动更新可运行 refresh.cmd。日志删除后，已采集的汇总仍保留在本目录的缓存中。</p>
+<p id="health"></p>
+</div></details>
+<p class="note" id="sourceRange"></p>
+</section>
+</main>
+<script id="usageData" type="application/json">__USAGE_DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('usageData').textContent);
+const $=id=>document.getElementById(id);
+const num=n=>Number(n||0).toLocaleString('zh-CN');
+const short=n=>n>=1e9?(n/1e9).toFixed(2)+' B':n>=1e6?(n/1e6).toFixed(2)+' M':n>=1e3?(n/1e3).toFixed(1)+' K':num(n);
+const fields=['total','input','cached','output','reasoning','sessions'];
+const days=[...new Set(D.rows.map(r=>r.day))].sort();
+const names=[...new Set(D.rows.map(r=>r.model))].sort();
+const palette=['#70d9be','#7baafa','#f4b96e','#b9a0ef','#f18d9a','#a2c780'];
+const color=n=>palette[names.indexOf(n)%palette.length]||palette[0];
+let sortKey='day',sortDir=-1;
+const earliest=days[0]||D.today;
+let selectedDay=sessionGet('codex-selected-day')||null;
+let detailModel=sessionGet('codex-detail-model')||null,detailModelDay=sessionGet('codex-detail-day')||null;
+let tablePage=Number(sessionGet('codex-table-page'))||0;
+let chartRowsByDay=new Map(),chartRangeStart='',chartRangeEnd='',chartCount=0,chartSlot=42,chartWindow='',chartTop=1,chartViewport=0;
+let tableSize=[10,20,50].includes(Number(sessionGet('codex-table-size')))?Number(sessionGet('codex-table-size')):10;
+function storageGet(k){try{return localStorage.getItem(k)}catch{return null}}
+function storageSet(k,v){try{localStorage.setItem(k,v)}catch{}}
+function sessionGet(k){try{return sessionStorage.getItem(k)}catch{return null}}
+function sessionSet(k,v){try{sessionStorage.setItem(k,v)}catch{}}
+function resetPages(){tablePage=0;selectedDay=null;chartWindow=''}
+function pager(prefix,page,count,description){
+ $(prefix+'Prev').disabled=page<=0;
+ $(prefix+'Next').disabled=page>=count-1;
+ $(prefix+'PageLabel').textContent=(page+1)+' / '+count+' 页'+(description?' · '+description:'');
+}
+function dateShift(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+$('updated').textContent='更新于 '+D.updated.slice(0,19).replace('T',' ');
+if(Date.now()-new Date(D.updated).getTime()>3*3600000){$('updated').classList.add('warn');$('updated').textContent+=' · 更新已延迟'}
+$('scope').textContent='统计范围为绑定账户在本机可见的 Codex 日志。订阅起始日未取得，其他设备与网页对话不在统计范围内。';
+names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;$('model').append(o)});
+$('subDate').value=storageGet('codex-subscription-date')||'';
+let rangeMode=sessionGet('codex-range-mode')||($('subDate').value?'sub':'all');
+function setRange(mode){
+ rangeMode=mode;sessionSet('codex-range-mode',mode);
+ if(mode==='custom'){
+  $('from').value=sessionGet('codex-from')||earliest;
+  $('to').value=sessionGet('codex-to')||D.today;
+ }else{
+  $('to').value=D.today;
+  $('from').value=mode==='all'?earliest:mode==='sub'?($('subDate').value||earliest):dateShift(D.today,1-Number(mode));
+ }
+}
+setRange(rangeMode);
+if(names.includes(sessionGet('codex-model')))$('model').value=sessionGet('codex-model');
+function filtered(){return D.rows.filter(r=>r.day>=$('from').value&&r.day<=$('to').value&&(!$('model').value||r.model===$('model').value))}
+function sum(rows){return rows.reduce((a,r)=>{fields.forEach(k=>a[k]+=r[k]||0);return a},Object.fromEntries(fields.map(k=>[k,0])))}
+function niceStep(n){
+ if(n<=0)return 1;
+ const p=10**Math.floor(Math.log10(n)),v=n/p;
+ return ([1,2,2.5,5,10].find(x=>x>=v)||10)*p;
+}
+function axisNum(n){
+ if(n>=1e9)return +(n/1e9).toPrecision(4)+'B';
+ if(n>=1e6)return +(n/1e6).toPrecision(4)+'M';
+ if(n>=1e3)return +(n/1e3).toPrecision(4)+'K';
+ return num(n);
+}
+function dayDistance(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000)}
+function showReadout(day){
+ if(!day){$('readout').textContent='所选范围没有记录。';return}
+ const v=sum(chartRowsByDay.get(day)||[]);
+ $('readout').textContent=day+'  ·  总量 '+num(v.total)+' Token  ·  输入 '+num(v.input)+'  ·  输出 '+num(v.output);
+}
+function renderDayStats(){
+ const rows=chartRowsByDay.get(selectedDay)||[];
+ const shown=detailModel?rows.filter(r=>r.model===detailModel):rows,v=sum(shown);
+ $('dayHeading').textContent=selectedDay?selectedDay+' · 每日明细':'每日明细';
+ $('dayHint').textContent=selectedDay?(detailModel||'全部模型')+' · 所选筛选范围内用量':'请选择日期';
+ const stats=$('dayStats');stats.replaceChildren();
+ [['总 Token',v.total],['输入 Token',v.input],['缓存输入',v.cached],['非缓存输入',Math.max(0,v.input-v.cached)],['输出 Token',v.output],['推理输出',v.reasoning]].forEach(([label,n])=>{
+  const el=document.createElement('div');el.className='detail-stat';
+  const caption=document.createElement('small');caption.textContent=label;
+  const value=document.createElement('strong');value.textContent=num(n);el.append(caption,value);stats.append(el);
+ });
+ $('allDayModels').setAttribute('aria-pressed',String(!detailModel));
+ for(const button of $('dayModels').children)button.setAttribute('aria-pressed',String(button.dataset.model===detailModel));
+ sessionSet('codex-detail-model',detailModel||'');sessionSet('codex-detail-day',detailModelDay||'');
+}
+function selectDetailModel(model){
+ const rows=chartRowsByDay.get(selectedDay)||[];
+ detailModel=model&&rows.some(r=>r.model===model)?model:null;
+ detailModelDay=selectedDay;renderDayStats();
+}
+function showDay(day){
+ const rows=chartRowsByDay.get(day)||[],v=sum(rows);
+ if(detailModelDay!==day||!rows.some(r=>r.model===detailModel))detailModel=null;
+ detailModelDay=day;selectedDay=day;sessionSet('codex-selected-day',day||'');
+ $('chartDate').value=day||'';
+ const models=$('dayModels');models.replaceChildren();
+ [...rows].sort((a,b)=>b.total-a.total).forEach(r=>{
+  const item=document.createElement('button');item.type='button';item.className='detail-model';item.dataset.model=r.model;
+  const line=document.createElement('span');line.className='model-line';
+  const name=document.createElement('span');name.textContent=r.model;
+  const amount=document.createElement('span');amount.textContent=num(r.total)+' · '+(v.total?100*r.total/v.total:0).toFixed(2)+'%';
+  line.append(name,amount);
+  const track=document.createElement('span');track.className='track';
+  const fill=document.createElement('i');fill.style.background=color(r.model);fill.style.width=(v.total?100*r.total/v.total:0)+'%';
+  track.append(fill);item.append(line,track);
+  item.addEventListener('click',()=>selectDetailModel(detailModel===r.model?null:r.model));models.append(item);
+ });
+ if(!rows.length)models.textContent='该日没有本机记录。';
+ renderDayStats();
+ for(const b of $('bars').children)b.setAttribute('aria-pressed',String(b.dataset.day===day));
+ showReadout(day);
+}
+function renderVisibleBars(force=false){
+ const scroller=$('chartScroll'),bars=$('bars');
+ const width=scroller.clientWidth||900,left=scroller.scrollLeft||0;
+ const first=Math.max(0,Math.floor(left/chartSlot)-3);
+ const last=Math.min(chartCount,Math.ceil((left+width)/chartSlot)+3);
+ const windowKey=first+':'+last;
+ if(!force&&windowKey===chartWindow)return;
+ chartWindow=windowKey;bars.replaceChildren();
+ for(let i=first;i<last;i++){
+  const day=dateShift(chartRangeStart,i),rows=chartRowsByDay.get(day)||[],v=sum(rows);
+  const button=document.createElement('button');button.type='button';button.className='bar-button';
+  button.dataset.day=day;button.style.left=(i*chartSlot)+'px';button.style.width=chartSlot+'px';
+  button.setAttribute('aria-label',day+'，总量 '+num(v.total)+' Token，查看模型明细');
+  button.setAttribute('aria-pressed',String(day===selectedDay));
+  button.title=day+' · '+num(v.total)+' Token';
+  if(v.total){
+   const stack=document.createElement('div');stack.className='bar-stack';stack.style.height=(100*v.total/chartTop)+'%';
+   [...rows].sort((x,y)=>x.model.localeCompare(y.model)).forEach(r=>{
+    const part=document.createElement('span');part.style.height=(100*r.total/v.total)+'%';part.style.background=color(r.model);stack.append(part);
+   });
+   button.append(stack);
+  }
+  const label=document.createElement('span');label.className='x-tick';label.textContent=day.slice(5);button.append(label);
+  button.addEventListener('pointerenter',()=>showReadout(day));
+  button.addEventListener('pointerleave',()=>showReadout(selectedDay));
+  button.addEventListener('focus',()=>showReadout(day));
+  button.addEventListener('blur',()=>showReadout(selectedDay));
+  button.addEventListener('click',()=>showDay(day));
+  button.addEventListener('keydown',e=>{
+   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+   const next=Math.max(0,Math.min(chartCount-1,i+(e.key==='ArrowRight'?1:-1)));
+   e.preventDefault();jumpToDay(dateShift(chartRangeStart,next),true);
+  });
+  bars.append(button);
+ }
+}
+function jumpToDay(day,focus=false){
+ if(!day||day<chartRangeStart||day>chartRangeEnd)return;
+ const scroller=$('chartScroll'),i=dayDistance(chartRangeStart,day),width=scroller.clientWidth||900;
+ const left=i*chartSlot,right=left+chartSlot;
+ if(left<scroller.scrollLeft||right>scroller.scrollLeft+width)
+  scroller.scrollLeft=Math.max(0,left-(width-chartSlot)/2);
+ selectedDay=day;renderVisibleBars(true);showDay(day);
+ if(focus){for(const el of $('bars').children)if(el.dataset.day===day){el.focus();break}}
+}
+function drawChart(byDay,a,b){
+ chartRowsByDay=byDay;
+ const previousStart=chartRangeStart,previousEnd=chartRangeEnd,previousSlot=chartSlot;
+ const scroll=$('chartScroll'),oldLeft=scroll.scrollLeft||0,width=scroll.clientWidth||900;
+ chartViewport=width;
+ chartRangeStart=a;chartRangeEnd=b;
+ if(!a||!b||a>b){chartRangeStart=D.today;chartRangeEnd=dateShift(D.today,-1)}
+ // Trim exceptionally long empty margins while retaining every recorded day.
+ if(dayDistance(chartRangeStart,chartRangeEnd)>36600){
+  const recorded=[...byDay.keys()].sort();
+  if(recorded.length){chartRangeStart=recorded[0];chartRangeEnd=recorded.at(-1)}
+  else chartRangeEnd=dateShift(chartRangeStart,-1);
+ }
+ chartCount=Math.max(0,dayDistance(chartRangeStart,chartRangeEnd)+1)||0;
+ chartSlot=Math.max(42,width/Math.max(1,chartCount));
+ $('chart').style.width=Math.max(width,chartCount*chartSlot)+'px';
+ $('chartRange').textContent=chartCount?chartRangeStart+' 至 '+chartRangeEnd+' · '+num(chartCount)+' 天':'所选范围无效';
+ $('chartDate').min=chartRangeStart;$('chartDate').max=chartRangeEnd;
+ $('chartDate').disabled=!chartCount;
+ const max=Math.max(0,...[...byDay.values()].map(v=>sum(v).total));
+ chartTop=niceTop(max);
+ const step=niceStep((max||5)/5),top=chartTop;
+ const axis=$('yAxis'),grid=$('grid'),legend=$('chartLegend');
+ axis.replaceChildren();grid.replaceChildren();legend.replaceChildren();
+ const ticks=Math.round(top/step);
+ for(let i=0;i<=ticks;i++){
+  const n=i*step,pct=100*n/top;
+  const tick=document.createElement('span');tick.className='y-tick';tick.style.top=(12+230*(1-pct/100))+'px';tick.textContent=axisNum(n);tick.title=num(n)+' Token';axis.append(tick);
+  const line=document.createElement('div');line.className='grid-line';line.style.bottom=pct+'%';grid.append(line);
+ }
+ const visibleModels=[...new Set([...byDay.values()].flat().map(r=>r.model))].sort();
+ visibleModels.forEach(n=>{
+  const label=document.createElement('span'),dot=document.createElement('i');dot.className='dot';dot.style.background=color(n);
+  label.append(dot,document.createTextNode(n));legend.append(label);
+ });
+ if(!visibleModels.length)legend.textContent='所选范围没有记录';
+ if(!selectedDay||selectedDay<chartRangeStart||selectedDay>chartRangeEnd)selectedDay=[...byDay.keys()].sort().at(-1)||(chartCount?chartRangeEnd:null);
+ if(previousStart===chartRangeStart&&previousEnd===chartRangeEnd){
+  scroll.scrollLeft=oldLeft*chartSlot/previousSlot;
+ }else if(selectedDay&&chartCount){
+  const i=dayDistance(chartRangeStart,selectedDay);
+  scroll.scrollLeft=Math.max(0,(i+1)*chartSlot-width);
+ }else scroll.scrollLeft=0;
+ renderVisibleBars(true);showDay(selectedDay);
+}
+function niceTop(max){const step=niceStep((max||5)/5);return Math.max(step,Math.ceil((max||5)/step)*step)}
+function render(){
+ const a=$('from').value,b=$('to').value;
+ sessionSet('codex-from',a);sessionSet('codex-to',b);sessionSet('codex-model',$('model').value);
+ const rows=filtered(),s=sum(rows),active=new Set(rows.map(r=>r.day)).size;
+ $('rangeNote').textContent=a>b?'开始日期晚于结束日期。':'所选范围内仅统计有本机记录的用量。';
+ ['total','input','output'].forEach(k=>{$(k).textContent=short(s[k]);$(k).title=num(s[k])});
+ $('cacheRate').textContent='缓存 '+num(s.cached)+' · '+(s.input?(100*s.cached/s.input).toFixed(1):'0')+'%';
+ $('reason').textContent='推理 '+num(s.reasoning);
+ $('active').textContent=active;
+ $('modelCount').textContent=new Set(rows.map(r=>r.model)).size+' 个模型';
+ const byDay=new Map(),byModel=new Map();
+ rows.forEach(r=>{if(!byDay.has(r.day))byDay.set(r.day,[]);byDay.get(r.day).push(r);byModel.set(r.model,(byModel.get(r.model)||0)+r.total)});
+ drawChart(byDay,a,b);
+ const box=$('models');box.replaceChildren();
+ [...byModel.entries()].sort((a,b)=>b[1]-a[1]).forEach(([name,n])=>{
+  const item=document.createElement('div'),line=document.createElement('div');line.className='model-line';
+  const title=document.createElement('span');title.textContent=name;
+  const amount=document.createElement('span');amount.textContent=(s.total?100*n/s.total:0).toFixed(1)+'%';
+  line.append(title,amount);const track=document.createElement('div');track.className='track';const fill=document.createElement('i');fill.style.width=(s.total?100*n/s.total:0)+'%';fill.style.background=color(name);track.append(fill);item.append(line,track);box.append(item)
+ });
+ if(!byModel.size)box.textContent='无记录';
+ const sorted=[...rows].sort((x,y)=>{const u=x[sortKey],v=y[sortKey];return sortDir*(typeof u==='string'?u.localeCompare(v):u-v)});
+ const tablePages=Math.max(1,Math.ceil(sorted.length/tableSize));
+ tablePage=Math.max(0,Math.min(tablePage,tablePages-1));
+ sessionSet('codex-table-page',tablePage);
+ pager('table',tablePage,tablePages,sorted.length+' 行');
+ const body=$('body');body.replaceChildren();
+ sorted.slice(tablePage*tableSize,(tablePage+1)*tableSize).forEach(r=>{const tr=document.createElement('tr');['day','model','total','input','cached','output','reasoning','sessions'].forEach(k=>{const td=document.createElement('td');td.textContent=typeof r[k]==='number'?num(r[k]):r[k];tr.append(td)});body.append(tr)});
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='所选范围没有本机记录';tr.append(td);body.append(tr)}
+ $('rowCount').textContent=rows.length+' 条日期 / 模型记录';
+}
+['from','to'].forEach(id=>$(id).addEventListener('change',()=>{
+ rangeMode='custom';sessionSet('codex-range-mode','custom');resetPages();render()
+}));
+$('model').addEventListener('change',()=>{resetPages();render()});
+document.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{setRange(b.dataset.range);resetPages();render()});
+document.querySelectorAll('[data-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.sort;sortDir=k===sortKey?-sortDir:(k==='day'?-1:1);sortKey=k;tablePage=0;render()});
+$('tableSize').value=String(tableSize);
+$('chartDate').addEventListener('change',()=>jumpToDay($('chartDate').value));
+$('chartScroll').addEventListener('scroll',()=>renderVisibleBars());
+$('allDayModels').onclick=()=>selectDetailModel(null);
+$('tablePrev').onclick=()=>{tablePage--;render()};
+$('tableNext').onclick=()=>{tablePage++;render()};
+$('tableSize').addEventListener('change',()=>{tableSize=Number($('tableSize').value);sessionSet('codex-table-size',tableSize);tablePage=0;render()});
+$('applySub').onclick=()=>{const v=$('subDate').value;storageSet('codex-subscription-date',v);setRange('sub');resetPages();render()};
+$('export').onclick=()=>{
+ const csvCell=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const csv=[['日期','模型','总量','输入','缓存输入','输出','推理输出','会话数'],...filtered().map(r=>[r.day,r.model,r.total,r.input,r.cached,r.output,r.reasoning,r.sessions])].map(r=>r.map(csvCell).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='codex-usage.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('sourceRange').textContent='本机可见记录：'+(days.length?earliest+' 至 '+days[days.length-1]:'暂无')+' · 时区 '+D.zone;
+$('health').textContent='采集状态：读取错误 '+D.errors+'，计数异常提示 '+D.warnings+'。详情见 status.txt。';
+render();
+function resizeChart(){if(($('chartScroll').clientWidth||900)!==chartViewport)render()}
+if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(resizeChart);observer.observe($('chartScroll'))}
+else if(typeof window!=='undefined')window.addEventListener('resize',resizeChart);
+setInterval(()=>location.reload(),300000);
+</script>
+</body>
+</html>

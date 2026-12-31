@@ -66,35 +66,3 @@ python3 install-unix.py --remove
 ~~~
 
 将目录移到新位置后，先在原位置卸载任务，再在新位置运行安装脚本。采集状态见 `status.txt`。已采集的汇总保存在 `.usage-cache.json`，原日志删除后仍可保留已采集历史。
-
-## 上传 GitHub
-
-本仓库只包含源码、测试和文档。首次使用后生成的 `settings.json`、`.usage-cache.json`、`index.html`、`status.txt` 和锁文件均被 Git 忽略。它们可能包含账户标识哈希或个人用量，请勿强制提交。也不要提交 Codex 日志、登录凭据或 API 密钥。
-
-在 GitHub 创建空仓库后，在本目录执行以下命令，替换远程地址
-
-~~~sh
-git init
-git add .
-git status
-git commit -m "Add portable Codex usage dashboard"
-git branch -M main
-git remote add origin https://github.com/OWNER/REPOSITORY.git
-git push -u origin main
-~~~
-
-其他设备克隆仓库后执行对应安装步骤即可。GitHub Pages 只能托管静态页面，无法读取设备上的 Codex 日志。此方案在各设备本地采集。
-
-## 开发与测试
-
-- `collect.py` 读取日志、增量采集并生成页面。
-- `template.html` 包含页面样式和交互逻辑。
-- `setup.ps1`、`setup.sh` 和安装脚本配置各平台定时任务。
-- `tests/` 使用合成日志和模拟 DOM 验证采集、账户隔离、滚动和模型选择。
-
-~~~sh
-python3 -m unittest discover -s tests -v
-node tests/dashboard.test.cjs
-~~~
-
-GitHub Actions 会在 Windows、macOS 和 Linux 上运行测试。Node.js 仅用于前端测试。
